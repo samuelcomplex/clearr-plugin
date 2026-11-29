@@ -51,6 +51,7 @@ public class ClearrController : ControllerBase
             lastRunAt = _host.LastRunAt,
             lastRunSummary = _host.LastRunSummary,
             notice = _host.Settings.Notice,
+            problems = _host.Problems.All(),
         });
     }
 
@@ -102,6 +103,13 @@ public class ClearrController : ControllerBase
         }
 
         _host.Settings.Save(incoming);
+        return J(new { ok = true });
+    }
+
+    [HttpPost("problems/clear")]
+    public ActionResult ClearProblems()
+    {
+        _host.Problems.Clear();
         return J(new { ok = true });
     }
 

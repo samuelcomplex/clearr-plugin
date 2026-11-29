@@ -137,6 +137,10 @@ var box = lib.Items.OfType<BoxSet>().Single();
 var (cAdded2, cRemoved) = await colSource.SyncCollectionAsync("Leaving soon", new[] { favMovie.Id.ToString("N") }, default);
 Expect(cAdded == 2 && cAdded2 == 0 && cRemoved == 1 && box.GetLinkedChildren().Select(i => i.Id).SequenceEqual(new[] { favMovie.Id }) && box.Name == "Leaving soon", "Leaving soon collection created and kept in step through Jellyfin's collection manager");
 
+host.Problems.Add(new Msg("problem.refresh", new() { ["error"] = "x" }));
+var st0 = Body(api.Status());
+Expect(st0["problems"]!.AsArray().Count == 1 && Body(api.ClearProblems())["ok"]!.GetValue<bool>() && host.Problems.All().Count == 0, "Problems in the plugin's status, and dismissing them");
+
 var backup = Body(api.GetBackup());
 var jfBefore = host.Settings.Get().Jellyfin.Url;
 backup["settings"]!["graceDays"] = 11;

@@ -18,6 +18,7 @@ public class ClearrHost
         Settings = new SettingsStore(Paths);
         Keep = new KeepStore(Paths);
         History = new HistoryStore(Paths);
+        Problems = new ProblemStore(Paths);
         Users = users;
         Migrate(Path.Combine(appPaths.DataPath, "watchtracker"));
 
@@ -25,6 +26,7 @@ public class ClearrHost
         {
             // Notifications use the server's display language (Dashboard → General).
             HostLanguage = () => serverConfig?.Configuration?.UICulture,
+            Problems = Problems,
         };
     }
 
@@ -37,6 +39,8 @@ public class ClearrHost
     public KeepStore Keep { get; }
 
     public HistoryStore History { get; }
+
+    public ProblemStore Problems { get; }
 
     public IUserManager Users { get; }
 
