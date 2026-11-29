@@ -132,10 +132,10 @@ Expect(((ContentResult)await api.TestNotifications(new JsonObject(), default)).S
 
 var cols = new FakeCollections { Lib = lib };
 var colSource = new JellyfinInternalSource(lib, users, data, cols);
-var (cAdded, _) = await colSource.SyncCollectionAsync("Leaving soon", new[] { flat.Id.ToString("N"), favMovie.Id.ToString("N") }, default);
+var (cAdded, _, cMissing) = await colSource.SyncCollectionAsync("Leaving soon", new[] { flat.Id.ToString("N"), favMovie.Id.ToString("N") }, default);
 var box = lib.Items.OfType<BoxSet>().Single();
-var (cAdded2, cRemoved) = await colSource.SyncCollectionAsync("Leaving soon", new[] { favMovie.Id.ToString("N") }, default);
-Expect(cAdded == 2 && cAdded2 == 0 && cRemoved == 1 && box.GetLinkedChildren().Select(i => i.Id).SequenceEqual(new[] { favMovie.Id }) && box.Name == "Leaving soon", "Leaving soon collection created and kept in step through Jellyfin's collection manager");
+var (cAdded2, cRemoved, _) = await colSource.SyncCollectionAsync("Leaving soon", new[] { favMovie.Id.ToString("N") }, default);
+Expect(cAdded == 2 && cMissing.Count == 0 && cAdded2 == 0 && cRemoved == 1 && box.GetLinkedChildren().Select(i => i.Id).SequenceEqual(new[] { favMovie.Id }) && box.Name == "Leaving soon", "Leaving soon collection created and kept in step through Jellyfin's collection manager");
 
 host.Problems.Add(new Msg("problem.refresh", new() { ["error"] = "x" }));
 var st0 = Body(api.Status());

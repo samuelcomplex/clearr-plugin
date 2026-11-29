@@ -123,7 +123,7 @@ public class JellyfinInternalSource : ILibrarySource, ICollectionTarget
         return Task.FromResult(lib);
     }
 
-    public async Task<(int Added, int Removed)> SyncCollectionAsync(string name, IReadOnlyCollection<string> itemIds, CancellationToken ct)
+    public async Task<(int Added, int Removed, IReadOnlyCollection<string> NotAdded)> SyncCollectionAsync(string name, IReadOnlyCollection<string> itemIds, CancellationToken ct)
     {
         if (_collections is null)
         {
@@ -138,7 +138,7 @@ public class JellyfinInternalSource : ILibrarySource, ICollectionTarget
         {
             if (wanted.Count == 0)
             {
-                return (0, 0);
+                return (0, 0, Array.Empty<string>());
             }
 
             box = await _collections.CreateCollectionAsync(new MediaBrowser.Controller.Collections.CollectionCreationOptions { Name = name }).ConfigureAwait(false);
@@ -157,7 +157,15 @@ public class JellyfinInternalSource : ILibrarySource, ICollectionTarget
             await _collections.RemoveFromCollectionAsync(box.Id, remove).ConfigureAwait(false);
         }
 
-        return (add.Count, remove.Count);
+        if (add.Count == 0)
+        {
+            return (0, remove.Count, Array.Empty<string>());
+        }
+
+        // Read the collection again: Jellyfin may not take every kind of item.
+        var now = (_library.GetItemById(box.Id) as BoxSet ?? box).GetLinkedChildren().Select(c => c.Id).ToHashSet();
+        var notAdded = add.Where(x => !now.Contains(x)).Select(Key).ToList();
+        return (add.Count - notAdded.Count, remove.Count, notAdded);
     }
 
     public Task RefreshAsync(CancellationToken ct)
