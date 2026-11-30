@@ -141,6 +141,9 @@ host.Problems.Add(new Msg("problem.refresh", new() { ["error"] = "x" }));
 var st0 = Body(api.Status());
 Expect(st0["problems"]!.AsArray().Count == 1 && Body(api.ClearProblems())["ok"]!.GetValue<bool>() && host.Problems.All().Count == 0, "Problems in the plugin's status, and dismissing them");
 
+Expect(((ContentResult)api.LetGo(new JsonObject { ["id"] = "some-movie", ["letGo"] = true })).StatusCode == 200 && host.Settings.Get().RootFolderExceptions.Contains("some-movie"), "Let go through the plugin API");
+api.LetGo(new JsonObject { ["id"] = "some-movie", ["letGo"] = false });
+
 var backup = Body(api.GetBackup());
 var jfBefore = host.Settings.Get().Jellyfin.Url;
 backup["settings"]!["graceDays"] = 11;

@@ -86,6 +86,19 @@ public class ClearrController : ControllerBase
         return J(new { ok = true, message = msg });
     }
 
+    [HttpPost("letgo")]
+    public ActionResult LetGo([FromBody] JsonObject body)
+    {
+        var id = body["id"]?.GetValue<string>();
+        if (string.IsNullOrWhiteSpace(id))
+        {
+            return J(new { error = "id is required" }, 400);
+        }
+
+        global::Clearr.Core.RootFolders.SetException(_host.Settings, id, body["letGo"]?.GetValue<bool>() ?? true);
+        return J(new { ok = true });
+    }
+
     [HttpGet("settings")]
     public ActionResult GetSettings() => J(new { settings = _host.Settings.Get(), hasPassword = false, apiKey = (string?)null });
 
