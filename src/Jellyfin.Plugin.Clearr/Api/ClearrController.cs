@@ -124,6 +124,13 @@ public class ClearrController : ControllerBase
         return Content(o.ToJsonString(), "application/json");
     }
 
+    [HttpGet("tags")]
+    public async Task<ActionResult> Tags(CancellationToken ct)
+    {
+        var (sonarr, radarr) = await _host.Engine.TagsAsync(ct).ConfigureAwait(false);
+        return J(new { sonarr, radarr });
+    }
+
     [HttpGet("rootfolders")]
     public async Task<ActionResult> RootFolders(CancellationToken ct)
     {
