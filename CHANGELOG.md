@@ -19,6 +19,7 @@ Every release in Jellyfin's catalog also names the exact Clearr commit it was bu
 - Optional **Leaving soon** collection with what will be removed once its grace period ends.
 - Daily shows (by Sonarr tag) lose each episode once everyone who started it has seen it.
 - Problems from scheduled tasks show at the top of the plugin page until dismissed; notifications can have their own language; several Keep tags; ignored users picked from a drop-down.
+- With Seerr: shows who requested what, and can wait until the requester has finished it. The Leaving soon collection falls back to the show when Jellyfin won't take a season.
 - Notifications to ntfy, Discord or a webhook after each run, in the server's display language, and `/Clearr/summary` for a Home Assistant sensor.
 - Works with Jellyfin 10.11 and 12.x from one package; tested weekly against real Jellyfin containers.
 
