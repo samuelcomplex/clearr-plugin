@@ -9,6 +9,14 @@
     "imageUrl": "https://raw.githubusercontent.com/samuelcomplex/clearr/main/docs/logo/banner.png",
     "versions": [
       {
+        "version": "2.2.0.24",
+        "changelog": "Built from Clearr 09d966e (https://github.com/samuelcomplex/clearr/commit/09d966e)",
+        "targetAbi": "10.11.0.0",
+        "sourceUrl": "https://raw.githubusercontent.com/samuelcomplex/clearr-plugin/main/dist/clearr_2.2.0.24.zip",
+        "checksum": "edca9accef0e9e613d92641692e4d679",
+        "timestamp": "2026-11-30T23:21:52Z"
+      },
+      {
         "version": "2.2.0.23",
         "changelog": "Built from Clearr 5645c7a (https://github.com/samuelcomplex/clearr/commit/5645c7a)",
         "targetAbi": "10.11.0.0",
@@ -63,14 +71,6 @@
         "sourceUrl": "https://raw.githubusercontent.com/samuelcomplex/clearr-plugin/main/dist/clearr_2.2.0.17.zip",
         "checksum": "6cce668180dfc7acb8d3d00c034a97cc",
         "timestamp": "2026-11-28T14:05:13Z"
-      },
-      {
-        "version": "2.2.0.16",
-        "changelog": "Built from Clearr 74e4c1c (https://github.com/samuelcomplex/clearr/commit/74e4c1c)",
-        "targetAbi": "10.11.0.0",
-        "sourceUrl": "https://raw.githubusercontent.com/samuelcomplex/clearr-plugin/main/dist/clearr_2.2.0.16.zip",
-        "checksum": "b209c3c740eb7aa9f0cf14a6224c4439",
-        "timestamp": "2026-11-28T13:48:31Z"
       }
     ]
   }
