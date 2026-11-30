@@ -48,6 +48,7 @@ public class ClearrController : ControllerBase
             showsMode = s.ShowsMode,
             moviesMode = s.MoviesMode,
             language = s.Language,
+            confirmLetGo = s.ConfirmLetGo,
             lastRunAt = _host.LastRunAt,
             lastRunSummary = _host.LastRunSummary,
             notice = _host.Settings.Notice,
@@ -95,7 +96,7 @@ public class ClearrController : ControllerBase
             return J(new { error = "id is required" }, 400);
         }
 
-        global::Clearr.Core.RootFolders.SetException(_host.Settings, id, body["letGo"]?.GetValue<bool>() ?? true);
+        global::Clearr.Core.RootFolders.SetException(_host.Settings, id, body["letGo"]?.GetValue<bool>() ?? true, body["dontAskAgain"]?.GetValue<bool>() ?? false);
         return J(new { ok = true });
     }
 
