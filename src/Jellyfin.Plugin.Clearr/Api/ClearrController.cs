@@ -210,6 +210,7 @@ public class ClearrController : ControllerBase
         _host.Backups.Read(name) is string text ? RestoreBackup(JsonNode.Parse(text)) : J(new { error = "No such backup" }, 404);
 
     [HttpGet("settings/defaults")]
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1822:Mark members as static", Justification = "ASP.NET actions are instance methods")]
     public ActionResult Defaults() => J(new ClearrSettings());
 
     [HttpPost("test/{service}")]
