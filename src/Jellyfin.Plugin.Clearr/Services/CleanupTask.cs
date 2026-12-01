@@ -30,6 +30,7 @@ public abstract class CleanupTaskBase : IScheduledTask
 
     public async Task ExecuteAsync(IProgress<double> progress, CancellationToken cancellationToken)
     {
+        _host.WeeklyBackup();
         if (ClearrEngine.ScheduledDryRun(_host.Settings.Get().ModeFor(_kind)) is not bool dryRun)
         {
             progress.Report(100);

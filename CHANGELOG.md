@@ -21,6 +21,7 @@ Every release in Jellyfin's catalog also names the exact Clearr commit it was bu
 - Problems from scheduled tasks show at the top of the plugin page until dismissed; notifications can have their own language; several Keep tags; ignored users picked from a drop-down.
 - With Seerr: shows who requested what, and can wait until the requester has finished it. The Leaving soon collection falls back to the show when Jellyfin won't take a season.
 - Settings explain themselves with ⓘ icons; Keep works on items kept by a root folder or favourite, and one show or movie can be let go from a kept root folder.
+- Settings split into pages like Sonarr/Radarr, each with Reset to defaults; stored backups (weekly, before restores and resets, and Backup now).
 - Notifications to ntfy, Discord or a webhook after each run, in the server's display language, and `/Clearr/summary` for a Home Assistant sensor.
 - Works with Jellyfin 10.11 and 12.x from one package; tested weekly against real Jellyfin containers.
 

@@ -19,6 +19,7 @@ public class ClearrHost
         Keep = new KeepStore(Paths);
         History = new HistoryStore(Paths);
         Problems = new ProblemStore(Paths);
+        Backups = new BackupStore(Paths, Settings, Keep, typeof(ClearrHost).Assembly.GetName().Version?.ToString(3) ?? "");
         Users = users;
         Migrate(Path.Combine(appPaths.DataPath, "watchtracker"));
 
@@ -41,6 +42,21 @@ public class ClearrHost
     public HistoryStore History { get; }
 
     public ProblemStore Problems { get; }
+
+    public BackupStore Backups { get; }
+
+    /// <summary>A backup once a week, checked whenever a scheduled task runs.</summary>
+    public void WeeklyBackup()
+    {
+        try
+        {
+            Backups.CreateIfDue(TimeSpan.FromDays(7));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            Log.LogWarning("Weekly backup failed: {Message}", ex.Message);
+        }
+    }
 
     public IUserManager Users { get; }
 

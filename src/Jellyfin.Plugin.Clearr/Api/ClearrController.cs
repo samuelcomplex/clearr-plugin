@@ -106,6 +106,11 @@ public class ClearrController : ControllerBase
     [HttpPut("settings")]
     public ActionResult PutSettings([FromBody] JsonObject body)
     {
+        if (body["backupFirst"]?.GetValue<bool>() == true)
+        {
+            _host.Backups.Create("before-reset");
+        }
+
         var incoming = body["settings"].Deserialize<ClearrSettings>(Json.Options) ?? new ClearrSettings();
         var current = _host.Settings.Get();
         incoming.Jellyfin = current.Jellyfin;   // not used by the plugin
@@ -172,6 +177,11 @@ public class ClearrController : ControllerBase
     [HttpPost("backup/restore")]
     public ActionResult RestoreBackup([FromBody] JsonNode? body)
     {
+        if (body is JsonObject o && o[Backup.Marker] is not null)
+        {
+            _host.Backups.Create("before-restore");
+        }
+
         var current = _host.Settings.Get();
         var problem = Backup.Restore(body, _host.Settings, _host.Keep, s =>
         {
@@ -180,6 +190,27 @@ public class ClearrController : ControllerBase
         });
         return problem == null ? J(new { ok = true }) : J(new { error = problem }, 400);
     }
+
+    [HttpGet("backups")]
+    public ActionResult Backups() => J(_host.Backups.List());
+
+    [HttpPost("backups")]
+    public ActionResult CreateBackup() => J(_host.Backups.Create("manual"));
+
+    [HttpGet("backups/{name}")]
+    public ActionResult GetStoredBackup(string name) =>
+        _host.Backups.Read(name) is string text ? Content(text, "application/json") : J(new { error = "No such backup" }, 404);
+
+    [HttpDelete("backups/{name}")]
+    public ActionResult DeleteBackup(string name) =>
+        _host.Backups.Delete(name) ? J(new { ok = true }) : J(new { error = "No such backup" }, 404);
+
+    [HttpPost("backups/{name}/restore")]
+    public ActionResult RestoreStoredBackup(string name) =>
+        _host.Backups.Read(name) is string text ? RestoreBackup(JsonNode.Parse(text)) : J(new { error = "No such backup" }, 404);
+
+    [HttpGet("settings/defaults")]
+    public ActionResult Defaults() => J(new ClearrSettings());
 
     [HttpPost("test/{service}")]
     public async Task<ActionResult> Test(string service, [FromBody] ConnectionSettings c, CancellationToken ct)

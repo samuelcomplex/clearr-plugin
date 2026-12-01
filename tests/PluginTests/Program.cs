@@ -144,6 +144,14 @@ Expect(st0["problems"]!.AsArray().Count == 1 && Body(api.ClearProblems())["ok"]!
 Expect(((ContentResult)api.LetGo(new JsonObject { ["id"] = "some-movie", ["letGo"] = true })).StatusCode == 200 && host.Settings.Get().RootFolderExceptions.Contains("some-movie"), "Let go through the plugin API");
 api.LetGo(new JsonObject { ["id"] = "some-movie", ["letGo"] = false });
 
+var madeB = Body(api.CreateBackup());
+var bName = madeB["name"]!.GetValue<string>();
+Expect(Body(api.Backups()).AsArray().Any(b => b!["name"]!.GetValue<string>() == bName) && ((ContentResult)api.GetStoredBackup(bName)).Content!.Contains("clearrBackup")
+    && ((ContentResult)api.RestoreStoredBackup(bName)).StatusCode == 200 && Body(api.Backups()).AsArray().Any(b => b!["kind"]!.GetValue<string>() == "before-restore")
+    && ((ContentResult)api.GetStoredBackup("../settings.json")).StatusCode == 404 && Body(api.Defaults())["graceDays"]!.GetValue<int>() == 7, "Stored backups and defaults through the plugin API");
+host.WeeklyBackup();
+Expect(Body(api.Backups()).AsArray().Any(b => b!["kind"]!.GetValue<string>() == "scheduled"), "Weekly backup made by the plugin");
+
 var backup = Body(api.GetBackup());
 var jfBefore = host.Settings.Get().Jellyfin.Url;
 backup["settings"]!["graceDays"] = 11;
