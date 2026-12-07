@@ -60,6 +60,7 @@ public class ClearrController : ControllerBase
     public async Task<ActionResult> Report(CancellationToken ct)
     {
         var built = await _host.Engine.BuildAsync(ct).ConfigureAwait(false);
+        await _host.Engine.AddLeavingAsync(built, ct).ConfigureAwait(false);
         return J(built.Report);
     }
 
