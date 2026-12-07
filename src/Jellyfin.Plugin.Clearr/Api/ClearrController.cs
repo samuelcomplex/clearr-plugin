@@ -65,9 +65,10 @@ public class ClearrController : ControllerBase
     }
 
     [HttpPost("cleanup")]
-    public async Task<ActionResult> Cleanup([FromQuery] bool dryRun = true, [FromQuery] string? scope = null, CancellationToken ct = default)
+    public async Task<ActionResult> Cleanup([FromQuery] bool dryRun = true, [FromQuery] string? scope = null, [FromQuery] bool confirmed = false, CancellationToken ct = default)
     {
-        var r = await _host.Engine.CleanupAsync(dryRun, record: !dryRun, ct, CleanupScopes.Parse(scope)).ConfigureAwait(false);
+        // confirmed: the UI's Preview / "Delete eligible now"; only those may remove something bigger than the per-run limit.
+        var r = await _host.Engine.CleanupAsync(dryRun, record: !dryRun, ct, CleanupScopes.Parse(scope), byHand: confirmed).ConfigureAwait(false);
         return J(r, r.Error != null ? 409 : 200);
     }
 
