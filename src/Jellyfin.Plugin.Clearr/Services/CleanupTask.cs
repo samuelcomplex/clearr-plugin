@@ -1,5 +1,6 @@
 using Clearr.Core;
 using MediaBrowser.Model.Tasks;
+using Microsoft.Extensions.Logging;
 
 namespace Jellyfin.Plugin.Clearr.Services;
 
@@ -11,11 +12,13 @@ public abstract class CleanupTaskBase : IScheduledTask
 {
     private readonly ClearrHost _host;
     private readonly CleanupScope _kind;
+    private readonly ILogger _log;
 
-    protected CleanupTaskBase(ClearrHost host, CleanupScope kind)
+    protected CleanupTaskBase(ClearrHost host, CleanupScope kind, ILogger log)
     {
         _host = host;
         _kind = kind;
+        _log = log;
     }
 
     public abstract string Name { get; }
@@ -37,7 +40,24 @@ public abstract class CleanupTaskBase : IScheduledTask
             return;
         }
 
-        var r = await _host.Engine.CleanupAsync(dryRun, record: true, cancellationToken, _kind).ConfigureAwait(false);
+        // A server that can't be reached (Sonarr restarting, say) gets another try every 30 minutes, up to 3 times;
+        // the task shows as running meanwhile and can be stopped from Scheduled Tasks.
+        CleanupResult r;
+        for (var attempt = 0; ; attempt++)
+        {
+            try
+            {
+                r = await _host.Engine.CleanupAsync(dryRun, record: true, cancellationToken, _kind).ConfigureAwait(false);
+                break;
+            }
+            catch (Exception ex) when (ClearrEngine.IsUnreachable(ex) && attempt < ClearrEngine.MaxRetries)
+            {
+                _log.LogWarning("Clearr {Kind} cleanup failed: {Message}. Trying again in {Minutes} minutes ({Retry} of {Max} retries)", _kind, ex.Message, ClearrEngine.RetryDelay.TotalMinutes, attempt + 1, ClearrEngine.MaxRetries);
+                progress.Report(100.0 * (attempt + 1) / (ClearrEngine.MaxRetries + 1));
+                await Task.Delay(ClearrEngine.RetryDelay, cancellationToken).ConfigureAwait(false);
+            }
+        }
+
         var name = _kind == CleanupScope.Movies ? "movies" : "shows";
         _host.LastRunAt = DateTime.UtcNow;
         _host.LastRunSummary = new Msg($"run.{name}{(r.DryRun ? "Dry" : "Cleanup")}", new()
@@ -57,8 +77,8 @@ public abstract class CleanupTaskBase : IScheduledTask
 /// <summary>"Clear finished shows": seasons and whole shows, in the shows' cleanup mode.</summary>
 public class ShowsCleanupTask : CleanupTaskBase
 {
-    public ShowsCleanupTask(ClearrHost host)
-        : base(host, CleanupScope.Shows)
+    public ShowsCleanupTask(ClearrHost host, ILogger<ShowsCleanupTask> log)
+        : base(host, CleanupScope.Shows, log)
     {
     }
 
@@ -74,8 +94,8 @@ public class ShowsCleanupTask : CleanupTaskBase
 /// <summary>"Clear finished movies", in the movies' cleanup mode.</summary>
 public class MoviesCleanupTask : CleanupTaskBase
 {
-    public MoviesCleanupTask(ClearrHost host)
-        : base(host, CleanupScope.Movies)
+    public MoviesCleanupTask(ClearrHost host, ILogger<MoviesCleanupTask> log)
+        : base(host, CleanupScope.Movies, log)
     {
     }
 

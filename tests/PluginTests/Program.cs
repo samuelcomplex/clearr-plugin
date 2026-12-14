@@ -117,7 +117,7 @@ Console.WriteLine("  dry: " + string.Join(" | ", titles));
 Expect(titles.Contains("WouldDelete Managed Show Season 1") && titles.Any(t => t.StartsWith("WouldDelete Some Movie")), "Dry run: Sonarr season + Jellyfin-fallback movie");
 var reason = dry["actions"]!.AsArray().First(a => a!["title"]!.GetValue<string>() == "Managed Show")!["parts"]![0]!;
 Expect(reason["code"]!.GetValue<string>() == "reason.ready", "Results carry translatable reasons");
-var tasks = typeof(ShowsCleanupTask).Assembly.GetTypes().Where(t => typeof(MediaBrowser.Model.Tasks.IScheduledTask).IsAssignableFrom(t) && !t.IsAbstract).Select(t => (MediaBrowser.Model.Tasks.IScheduledTask)Activator.CreateInstance(t, host)!).ToList();
+var tasks = typeof(ShowsCleanupTask).Assembly.GetTypes().Where(t => typeof(MediaBrowser.Model.Tasks.IScheduledTask).IsAssignableFrom(t) && !t.IsAbstract).Select(t => (MediaBrowser.Model.Tasks.IScheduledTask)Activator.CreateInstance(t, host, Activator.CreateInstance(typeof(NullLogger<>).MakeGenericType(t)))!).ToList();
 Expect(tasks.Select(t => t.Key).OrderBy(k => k).SequenceEqual(new[] { "ClearrMovies", "ClearrShows" }) && tasks.All(t => t.Category == "Clearr"), "Two scheduled tasks: Clear finished shows, Clear finished movies");
 var real = Body(await api.Cleanup(false, null, default));
 Expect(!w.EpisodeFiles.Any(f => f.SeriesId == 7 && f.Season == 1) && w.EpisodeFiles.Count(f => f.SeriesId == 7 && f.Season == 2) == 2, "Real run: Sonarr deleted season 1 files only");
