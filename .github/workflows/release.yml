@@ -33,6 +33,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           submodules: true
+          # main only takes pull requests; the release commit is pushed with the owner's RELEASE_TOKEN
+          # (a fine-grained token, Contents: read and write on this repo only), which the ruleset exempts.
+          # Without the secret it falls back to the workflow's own token.
+          token: ${{ secrets.RELEASE_TOKEN || github.token }}
 
       - name: Pull the latest Clearr
         id: sync
