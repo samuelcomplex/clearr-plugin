@@ -3,7 +3,9 @@ name: Sync with Clearr and release
 # Keeps the plugin in step with Clearr (github.com/samuelcomplex/clearr, the external/clearr submodule).
 # Every 6 hours it checks Clearr for new commits; when there are any (or the plugin itself changed),
 # it tests, builds against the official Jellyfin 10.11 packages (runs on 10.11 and 12.x), packages,
-# adds the version to manifest.json and pushes — Jellyfin then offers it as an update.
+# adds the version to manifest.json and pushes — Jellyfin then offers it as an update. Each version is also
+# published as a GitHub release with the zip, its SHA-256 and a signed build provenance (verify with
+# `gh attestation verify clearr_<version>.zip --repo samuelcomplex/clearr-plugin`).
 
 on:
   schedule:
@@ -14,7 +16,7 @@ on:
     paths: ["src/**", "stubs/**", "tests/**", "tools/**", ".github/workflows/release.yml"]
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: release
@@ -22,9 +24,13 @@ concurrency:
 
 jobs:
   release:
+    permissions:
+      contents: write # push the release commit and create the GitHub release
+      id-token: write # sign the build provenance (Sigstore)
+      attestations: write
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           submodules: true
 
@@ -43,7 +49,7 @@ jobs:
             echo "Clearr unchanged ($after); nothing to release."
           fi
 
-      - uses: actions/setup-dotnet@v6
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         if: steps.sync.outputs.release == 'true'
         with:
           dotnet-version: |
@@ -71,3 +77,25 @@ jobs:
           if git diff --cached --quiet; then echo "Nothing changed"; exit 0; fi
           git commit -m "Release $VERSION (Clearr ${{ steps.sync.outputs.clearr }})"
           git push
+          echo "published=true" >> "$GITHUB_OUTPUT"
+        id: publish
+
+      - name: Sign the build provenance
+        if: steps.publish.outputs.published == 'true'
+        id: attest
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: dist/clearr_${{ env.VERSION }}.zip
+
+      - name: GitHub release
+        if: steps.publish.outputs.published == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUNDLE: ${{ steps.attest.outputs.bundle-path }}
+        run: |
+          zip="dist/clearr_${VERSION}.zip"
+          (cd dist && sha256sum "clearr_${VERSION}.zip" > "clearr_${VERSION}.zip.sha256")
+          cp "$BUNDLE" "dist/clearr_${VERSION}.zip.sigstore.json"
+          gh release create "v${VERSION}" "$zip" "$zip.sha256" "$zip.sigstore.json" \
+            --target "$(git rev-parse HEAD)" --title "Clearr for Jellyfin ${VERSION}" \
+            --notes "Built from Clearr ${{ steps.sync.outputs.clearr }} (https://github.com/samuelcomplex/clearr/commit/${{ steps.sync.outputs.clearr }}). Install from Jellyfin's plugin catalog; see the README. The .sigstore.json file is a signed build provenance: \`gh attestation verify clearr_${VERSION}.zip --repo samuelcomplex/clearr-plugin\`."
