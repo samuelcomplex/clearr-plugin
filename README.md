@@ -4,6 +4,7 @@
 [![Compatibility check](https://github.com/samuelcomplex/clearr-plugin/actions/workflows/compatibility.yml/badge.svg)](https://github.com/samuelcomplex/clearr-plugin/actions/workflows/compatibility.yml)
 [![Lint](https://github.com/samuelcomplex/clearr-plugin/actions/workflows/lint.yml/badge.svg)](https://github.com/samuelcomplex/clearr-plugin/actions/workflows/lint.yml)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/samuelcomplex/clearr-plugin/badge)](https://scorecard.dev/viewer/?uri=github.com/samuelcomplex/clearr-plugin)
+[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/18176/badge)](https://www.bestpractices.dev/projects/18176)
 [![Sponsor](https://img.shields.io/badge/Sponsor-%E2%9D%A4-db61a2?logo=githubsponsors)](https://github.com/sponsors/samuelcomplex)
 
 ![Clearr](https://raw.githubusercontent.com/samuelcomplex/clearr/main/docs/logo/banner.png)
