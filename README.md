@@ -86,6 +86,10 @@ dotnet run --project tests/PluginTests -p:UseStubs=true               # offline 
 
 Changes to the rules, the engine or the UI belong in [Clearr](https://github.com/samuelcomplex/clearr) (see its [CONTRIBUTING.md](https://github.com/samuelcomplex/clearr/blob/main/CONTRIBUTING.md)); this repo picks them up automatically. Security problems: see [SECURITY.md](SECURITY.md).
 
+## How Clearr for Jellyfin is made
+
+Like [Clearr](https://github.com/samuelcomplex/clearr#how-clearr-is-made), the plugin's code is written by an AI coding assistant, [Claude](https://www.anthropic.com/claude) by Anthropic. The ideas, features and decisions are mine, and I run it on my own server, but I haven't written the code myself. Every change has to pass the automated tests and the Jellyfin compatibility check before it is released.
+
 ## Support
 
 If Clearr is useful to you, you can [sponsor me on GitHub](https://github.com/sponsors/samuelcomplex). GitHub takes no fee on personal sponsorships.
